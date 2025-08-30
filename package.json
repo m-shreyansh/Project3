@@ -1,0 +1,52 @@
+{
+  "name": "ecommerce-microservices",
+  "version": "1.0.0",
+  "description": "E-Commerce Backend with Microservices - Product, Order, and Payment modules",
+  "main": "index.js",
+  "scripts": {
+    "start": "node start.js",
+    "start:gateway": "node api-gateway/server.js",
+    "dev": "concurrently \"npm run dev:gateway\" \"npm run dev:auth\" \"npm run dev:product\" \"npm run dev:order\" \"npm run dev:payment\"",
+    "dev:gateway": "nodemon api-gateway/server.js",
+    "dev:auth": "nodemon auth-service/server.js",
+    "dev:product": "nodemon product-service/server.js",
+    "dev:order": "nodemon order-service/server.js",
+    "dev:payment": "nodemon payment-service/server.js",
+    "setup": "node start.js --with-sample-data",
+    "test": "jest",
+    "test:load": "artillery run load-tests/stress-test.yml"
+  },
+  "keywords": [
+    "ecommerce",
+    "microservices",
+    "nodejs",
+    "express",
+    "mongodb",
+    "jwt"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "mongoose": "^7.0.3",
+    "jsonwebtoken": "^9.0.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.3",
+    "helmet": "^6.1.5",
+    "express-rate-limit": "^6.7.0",
+    "express-validator": "^6.15.0",
+    "http-proxy-middleware": "^2.0.6",
+    "axios": "^1.3.6",
+    "uuid": "^9.0.0",
+    "morgan": "^1.10.0",
+    "compression": "^1.7.4"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.22",
+    "concurrently": "^8.0.1",
+    "jest": "^29.5.0",
+    "supertest": "^6.3.3",
+    "artillery": "^2.0.0"
+  }
+}

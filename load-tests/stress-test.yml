@@ -1,0 +1,118 @@
+config:
+  target: "http://localhost:3000"
+  phases:
+    - duration: 60
+      arrivalRate: 10
+      name: Warm up
+    - duration: 120
+      arrivalRate: 50
+      name: Ramp up load
+    - duration: 300
+      arrivalRate: 100
+      name: Sustained high load
+    - duration: 120
+      arrivalRate: 200
+      name: Peak load
+    - duration: 60
+      arrivalRate: 10
+      name: Cool down
+  environments:
+    production:
+      target: "https://your-production-domain.com"
+
+scenarios:
+  - name: Authentication Flow
+    weight: 20
+    flow:
+      - post:
+          url: "/api/auth/register"
+          json:
+            name: "Test User {{ $randomString() }}"
+            email: "test{{ $randomString() }}@example.com"
+            password: "TestPassword123"
+          capture:
+            - json: "$.data.token"
+              as: "authToken"
+      - post:
+          url: "/api/auth/login"
+          json:
+            email: "test{{ $randomString() }}@example.com"
+            password: "TestPassword123"
+
+  - name: Product Operations
+    weight: 40
+    flow:
+      - get:
+          url: "/api/products"
+          qs:
+            page: "{{ $randomInt(1, 10) }}"
+            limit: 10
+      - get:
+          url: "/api/products/categories"
+      - get:
+          url: "/api/products"
+          qs:
+            category: "Electronics"
+            minPrice: 10
+            maxPrice: 1000
+
+  - name: Order Flow
+    weight: 25
+    flow:
+      - post:
+          url: "/api/auth/login"
+          json:
+            email: "customer@example.com"
+            password: "TestPassword123"
+          capture:
+            - json: "$.data.token"
+              as: "authToken"
+      - post:
+          url: "/api/orders"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          json:
+            items:
+              - product: "507f1f77bcf86cd799439011"
+                quantity: 2
+            shippingAddress:
+              fullName: "John Doe"
+              phone: "+1234567890"
+              street: "123 Test Street"
+              city: "Test City"
+              state: "Test State"
+              zipCode: "12345"
+            paymentMethod: "credit_card"
+          capture:
+            - json: "$.data.order.orderNumber"
+              as: "orderNumber"
+
+  - name: Payment Flow
+    weight: 15
+    flow:
+      - post:
+          url: "/api/auth/login"
+          json:
+            email: "customer@example.com"
+            password: "TestPassword123"
+          capture:
+            - json: "$.data.token"
+              as: "authToken"
+      - post:
+          url: "/api/payments"
+          headers:
+            Authorization: "Bearer {{ authToken }}"
+          json:
+            orderId: "507f1f77bcf86cd799439011"
+            orderNumber: "ORD230001"
+            amount:
+              total: 99.99
+              subtotal: 89.99
+              tax: 7.20
+              shipping: 2.80
+            paymentMethod:
+              type: "credit_card"
+              gateway: "mock"
+          capture:
+            - json: "$.data.payment.transactionId"
+              as: "transactionId"
